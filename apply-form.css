@@ -183,3 +183,18 @@ details.other-parent .wiz-stack{padding:4px 0 18px;}
 .count-chips .chip{flex:1 1 0;min-width:0;}
 .count-chips .chip span{display:block;min-width:0;padding-left:4px;padding-right:4px;text-align:center;}
 .count-chips .chip:last-child{flex:1.6 1 0;}
+
+/* Questions and answers look clearly different (12 Dec 2026)
+   Questions: larger, near-black, bold, with a gold bar.
+   Answers: lighter body font in soft boxes. */
+legend.lg,.wiz .field > label{
+  font-family:var(--font-display);font-weight:700;font-size:1.02rem;color:var(--ink);line-height:1.4;
+  border-left:4px solid var(--gold-500);padding:1px 0 1px 10px;margin:0 0 12px;display:block;
+}
+legend.lg{float:none;width:100%;}
+legend.lg .opt-tag,.wiz .field > label .lbl-opt{font-size:.86rem;}
+.opt-box,.chip span{font-family:var(--font-body);font-weight:500;color:var(--ink-soft);background:#FFFDF6;}
+.chip span{font-size:.95rem;}
+.opt-box{font-size:.97rem;}
+.opt input:checked + .opt-box{color:var(--green-800);font-weight:600;}
+.chip input:checked + span{color:#fff;font-weight:600;}
