@@ -409,8 +409,8 @@ document.addEventListener('DOMContentLoaded', function () {
           var pl = window.b2mPlan || {};
           function planLine() {
             if (pl.plan === 'Pay in full' && pl.now) return 'One more step. Please pay the full camp fee of ' + pl.now + '. Tap Show me how to pay below for the bank details.';
-            if (pl.plan === 'Pay half now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, which is half of the camp fee. The balance of ' + pl.balance + ' is due 7 days before the camp. Tap Show me how to pay below for the bank details.';
-            if (pl.plan === 'Pay part now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now. The balance of ' + pl.balance + ' is due 7 days before the camp. Tap Show me how to pay below for the bank details.';
+            if (pl.plan === 'Pay half now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, which is half of the camp fee. The balance is ' + pl.balance + '. ' + (pl.when || 'It is due 7 days before the camp.') + ' Tap Show me how to pay below for the bank details.';
+            if (pl.plan === 'Pay part now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now. The balance is ' + pl.balance + '. ' + (pl.when || 'It is due 7 days before the camp.') + ' Tap Show me how to pay below for the bank details.';
             return 'One more step to secure ' + his + '. Tap Show me how to pay below for the bank details.';
           }
           if (id === 'applyForm') {
@@ -457,7 +457,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (text && pl.now && !paid) {
               text.textContent = pl.plan === 'Pay in full'
                 ? pl.now + ', the full camp fee.'
-                : pl.now + ' now. The balance of ' + pl.balance + ' is due 7 days before the camp.' + (pl.plan === 'Pay part now' ? ' The first ' + (/^USD/.test(pl.now) ? 'USD 50' : 'UGX 50,000') + (boys > 1 ? ' for each boy' : '') + ' is non-refundable.' : '');
+                : pl.now + ' now. The balance is ' + pl.balance + '. ' + (pl.when || 'It is due 7 days before the camp.') + (pl.plan === 'Pay part now' ? ' The first ' + (/^USD/.test(pl.now) ? 'USD 50' : 'UGX 50,000') + (boys > 1 ? ' for each boy' : '') + ' is non-refundable.' : '');
             } else if (text && pl.full && paid) {
               var bk0 = document.querySelector('.htp-booking b'); if (bk0) bk0.textContent = 'Total camp fee';
               text.textContent = pl.full + '. Please pay any balance by 7 days before the camp.';

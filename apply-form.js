@@ -485,7 +485,9 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#planHalf').textContent = has ? money(t.half[0], t.half[1]) + altHalf + ' now' : '';
     $('#planRes').textContent = has ? 'From ' + money(t.res[0], t.res[1]) : '';
     var k = t.full[1] && !t.full[0] ? 1 : 0, mixed = t.full[0] && t.full[1];
-    $('#planResNote').textContent = 'The first ' + (k ? 'USD 50' : 'UGX 50,000') + (boyEls.length > 1 ? ' for each boy' : '') + ' is non-refundable. The balance is due 7 days before the camp.';
+    var near = nearCamp(), when = near ? 'Please clear the balance before the camp begins.' : 'The balance is due 7 days before the camp.';
+    $('#planResNote').textContent = 'The first ' + (k ? 'USD 50' : 'UGX 50,000') + (boyEls.length > 1 ? ' for each boy' : '') + ' is non-refundable. ' + when;
+    $('#planHalfNote').textContent = when;
     var pw = $('#partWrap'), pin = $('#partAmt');
     var wasHidden = pw.hidden;
     pw.hidden = checkedVal('Payment Plan') !== 'Pay part now' || !!mixed;
@@ -493,16 +495,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // when the box opens, start it at the minimum for all the boys
     if (wasHidden && !pw.hidden && has && digits(pin.value) < (k ? t.res[1] : t.res[0])) pin.value = (k ? t.res[1] : t.res[0]).toLocaleString('en-US');
     $('#partHint').textContent = has ? 'Any amount from ' + money(k ? 0 : t.res[0], k ? t.res[1] : 0) + ' up to the full fee of ' + money(k ? 0 : t.full[0], k ? t.full[1] : 0) + '.' : '';
-    var near = nearCamp(), note = $('#planNearNote');
-    $$('.plan-later').forEach(function (l) { l.hidden = !!near; });
+    // a camp starting soon: every choice stays open, full payment is simply encouraged
+    var note = $('#planNearNote');
     if (near) {
-      var picked = $('input[name="Payment Plan"]:checked');
-      if (picked && picked.value !== 'Pay in full') picked.checked = false;
-      $('#partWrap').hidden = true;
-      note.textContent = 'The ' + near.name + ' camp starts on ' + near.dates.split(' to ')[0] + ' ' + near.dates.split(' ').slice(-2).join(' ') + ', so the full fee is now due.';
+      note.textContent = 'The ' + near.name + ' camp starts on ' + near.dates.split(' to ')[0] + ' ' + near.dates.split(' ').slice(-2).join(' ') + ', so paying in full is best. If you need to pay in parts, that is fine too.';
       note.hidden = false;
-    } else note.hidden = true;
-    var pi = planInfo(); window.b2mPlan = pi;
+    } else if (!/covers the full fee/.test(note.textContent)) note.hidden = true;
+    var pi = planInfo(); pi.when = near ? 'Please clear it before the camp begins.' : 'It is due 7 days before the camp.'; window.b2mPlan = pi;
     return pi;
   }
   function sync() {

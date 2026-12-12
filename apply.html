@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Poppins:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261102n">
-<link rel="stylesheet" href="apply-form.css?v=20261212g">
+<link rel="stylesheet" href="apply-form.css?v=20261212h">
 <style>
   details.intake-details{max-width:760px;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;margin:22px 0;background:var(--white);}
   details.intake-details summary{cursor:pointer;font-family:var(--font-display);font-weight:700;color:var(--green-800);list-style:none;display:flex;align-items:center;gap:8px;}
@@ -114,7 +114,8 @@
     <p class="muted" style="margin-bottom:14px;">7-Day Residential Camp &middot; 13 to 19 December 2026 &middot; St. Elizabeth SSS Nkoowe</p>
     <div class="fee-card">
       <b>Fee:</b> UGX 500,000 or USD 150<br>
-      <b>The camp starts on 13 December, so the full fee is now due.</b>
+      <b>Ways to pay:</b> in full (recommended), half now, or pay part now, from UGX 50,000. The first UGX 50,000 is non-refundable and everything paid counts toward the fee.<br>
+      The camp starts on 13 December, so please clear any balance before the camp begins.
     </div>
     <p class="muted mt-lg">One intake covers every age from 8 to 23. Your son joins the cluster for his age when he arrives.</p>
     <div class="intake-actions camp-k">
@@ -315,7 +316,7 @@
                 <legend class="lg">How would you like to pay? *</legend>
                 <div class="opt-grid one plan-grid">
                   <label class="opt plan-full"><input type="radio" name="Payment Plan" value="Pay in full"><span class="opt-box">Pay in full <span class="rec-tag">Recommended</span><span class="opt-fee" id="planFull"></span><small>One payment, and everything is settled.</small></span></label>
-                  <label class="opt plan-later"><input type="radio" name="Payment Plan" value="Pay half now"><span class="opt-box">Pay half now<span class="opt-fee" id="planHalf"></span><small>The balance is due 7 days before the camp.</small></span></label>
+                  <label class="opt plan-later"><input type="radio" name="Payment Plan" value="Pay half now"><span class="opt-box">Pay half now<span class="opt-fee" id="planHalf"></span><small id="planHalfNote">The balance is due 7 days before the camp.</small></span></label>
                   <label class="opt plan-later plan-plain"><input type="radio" name="Payment Plan" value="Pay part now"><span class="opt-box">Pay part now<span class="opt-fee" id="planRes"></span><small id="planResNote">The first part is non-refundable. The balance is due 7 days before the camp.</small></span></label>
                 </div>
                 <div class="cond" id="partWrap" hidden style="margin-top:14px;">
@@ -598,8 +599,8 @@
     </div>
   </div>
 </footer>
-<script src="main.js?v=20261212g"></script>
-<script src="apply-form.js?v=20261212g"></script>
+<script src="main.js?v=20261212h"></script>
+<script src="apply-form.js?v=20261212h"></script>
 <script src="/apply-cta.js?v=20261108a" defer></script>
 </body>
 </html>
