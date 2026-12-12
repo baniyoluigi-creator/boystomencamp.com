@@ -171,21 +171,21 @@ document.addEventListener('DOMContentLoaded', function () {
     var ages = []; for (var a = 8; a <= 23; a++) ages.push(String(a));
     var html =
       '<div class="boy-head"><span class="boy-badge">' + n + '</span><div><h3 class="boy-title">Boy ' + n + '</h3><p class="boy-sub"></p></div></div>' +
-      (n > 1 ? '<button type="button" class="copy-prev" data-copy-prev="' + i + '">↺ Copy camp and changes from Boy ' + (n - 1) + '</button>' : '') +
+      (n > 1 ? '<button type="button" class="copy-prev" data-copy-prev="' + i + '">↺ Copy the camp and changes from Boy ' + (n - 1) + '</button>' : '') +
       '<div class="wiz-stack">' +
       textField(p + 'Name', '<span class="lbl-name">His full name</span>', { req: true, optTag: false, auto: 'off' }) +
       '<div><fieldset class="fs" data-required><legend class="lg"><span class="sw" data-he="His age" data-you="Your age">His age</span> *</legend><div class="chips ages">' +
       ages.map(function (x) { return '<label class="chip"><input type="radio" name="' + p + 'Age" value="' + x + '"><span>' + x + '</span></label>'; }).join('') +
       '</div></fieldset><p class="age-note" aria-live="polite"></p></div>' +
       radioCards(p + 'Camp', '<span class="sw" data-he="Which camp is he joining?" data-you="Which camp are you joining?">Which camp is he joining?</span>', camps, { req: true, one: true }) +
-      '<div class="phone-block"><fieldset class="fs"><legend class="lg">How can we reach him? <span class="opt-tag">(optional, but it helps us prepare him before camp)</span></legend>' +
+      '<div class="phone-block"><fieldset class="fs"><legend class="lg">How can we reach him? <span class="opt-tag">(optional, but it helps us prepare him before the camp)</span></legend>' +
       '<div class="opt-grid one">' +
       '<label class="opt"><input type="radio" name="' + p + 'Phone Type" value="His own phone"><span class="opt-box">He has his own phone</span></label>' +
       '<label class="opt"><input type="radio" name="' + p + 'Phone Type" value="A family member’s phone"><span class="opt-box">He uses a family member’s phone</span></label>' +
       '<label class="opt"><input type="radio" name="' + p + 'Phone Type" value="No phone, call the parent"><span class="opt-box">He has no phone, please call the parent</span></label>' +
       '</div></fieldset>' +
-      '<div class="cond phone-num" hidden style="margin-top:14px;">' + textField(p + 'Phone', 'A number we can use to speak to him', { type: 'tel', kind: 'phone', inputmode: 'tel', ph: 'e.g. 0775 123 456', hint: 'We may call him to welcome him and prepare him for camp.' }) + '</div></div>' +
-      '<div><fieldset class="fs"><legend class="lg"><span class="sw" data-he="What change do you hope camp will bring in him?" data-you="What change do you hope camp will bring in you?">What change do you hope camp will bring in him?</span> <span class="opt-tag">(tick all that fit)</span></legend><div class="outcomes">' +
+      '<div class="cond phone-num" hidden style="margin-top:14px;">' + textField(p + 'Phone', 'A number we can use to speak to him', { type: 'tel', kind: 'phone', inputmode: 'tel', ph: 'e.g. 0775 123 456', hint: 'We may call him to welcome him and prepare him for the camp.' }) + '</div></div>' +
+      '<div><fieldset class="fs"><legend class="lg"><span class="sw" data-he="What change do you hope the camp will bring in him?" data-you="What change do you hope the camp will bring in you?">What change do you hope the camp will bring in him?</span> <span class="opt-tag">(tick all that fit)</span></legend><div class="outcomes">' +
       OUTCOMES.map(function (o, k) { return '<label class="check-row outcome-row"><input type="checkbox" name="' + p + 'Desired Outcome" value="' + esc(o[0]) + '"> <span class="sw" data-he="' + esc(o[1]) + '" data-you="' + esc(OUTCOMES_SELF[k]) + '">' + esc(o[1]) + '</span></label>'; }).join('') +
       '</div></fieldset></div>' +
       '<div class="field"><label for="' + uid() + '"><span class="sw" data-he="Tell us about him in your own words" data-you="Tell us about yourself in your own words">Tell us about him in your own words</span> <span class="lbl-opt">(optional)</span></label>' +
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var last = cur === n - 1;
     btnNext.hidden = last; btnSubmit.hidden = !last;
     refreshLabels(); sync();
-    if (list[cur] === scReview) renderReview();
+    if (list[cur] === scReview) { renderReview(); renderEmailConfirm(); }
     if (list[cur] === scPay) sendPartial('Reached payment');
     queueSave();
     if (!noScroll) {
@@ -263,37 +263,63 @@ document.addEventListener('DOMContentLoaded', function () {
       if (f && !/radio|checkbox/.test(f.type)) { setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }, 350); }
     }
   }
-  /* ---------- check the email before moving on ---------- */
-  var confirmedEmail = '';
-  var DOMAIN_FIX = { 'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gnail.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmai.com': 'gmail.com', 'yahooo.com': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'outlok.com': 'outlook.com' };
-  function emailPanel() {
-    var p = $('#emailCheck');
-    if (!p) { p = document.createElement('div'); p.id = 'emailCheck'; p.className = 'email-check'; p.setAttribute('role', 'alert'); p.hidden = true; $('#regEmail').closest('.field').appendChild(p); }
-    return p;
+  /* ---------- email: a quiet typo hint on page 1, the real check on the last screen ---------- */
+  var DOMAIN_FIX = { 'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.om': 'gmail.com', 'gmail.comm': 'gmail.com', 'gnail.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'yahooo.com': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com' };
+  function betterEmail(em) {
+    em = String(em || '').trim(); var at = em.lastIndexOf('@'); if (at < 1) return '';
+    var fix = DOMAIN_FIX[em.slice(at + 1).toLowerCase()];
+    return fix ? em.slice(0, at + 1) + fix : '';
   }
-  function askEmail(em) {
-    var p = emailPanel(), at = em.lastIndexOf('@'), fix = at > 0 ? DOMAIN_FIX[em.slice(at + 1).toLowerCase()] : '';
-    var better = fix ? em.slice(0, at + 1) + fix : '';
-    p.innerHTML = '<p>We will send your confirmation to <strong>' + esc(em) + '</strong>. Is this exactly right?</p>' +
-      (better ? '<p class="ec-sug">Did you mean <strong>' + esc(better) + '</strong>?</p>' : '') +
-      '<div class="ec-btns">' + (better ? '<button type="button" class="btn btn-gold" data-ec="use" data-v="' + esc(better) + '">Yes, use ' + esc(better) + '</button>' : '<button type="button" class="btn btn-gold" data-ec="ok">Yes, that is right</button>') +
-      '<button type="button" class="wiz-back" data-ec="fix">' + (better ? 'No, keep mine' : 'Let me fix it') + '</button></div>';
-    p.hidden = false; p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Page 1: never blocks. Just a small line under the box if the ending looks mistyped.
+  function pageOneHint() {
+    var box = $('#regEmail'), h = $('#regEmailHint');
+    if (!h) { h = document.createElement('p'); h.id = 'regEmailHint'; h.className = 'hint ec-inline'; h.hidden = true; box.closest('.field').appendChild(h); }
+    var b = betterEmail(box.value);
+    if (!b) { h.hidden = true; return; }
+    h.innerHTML = 'Did you mean <strong>' + esc(b) + '</strong>? <button type="button" class="ec-use" data-ec-use="' + esc(b) + '">Use this</button>';
+    h.hidden = false;
   }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-ec]'); if (!b || !form.contains(b)) return;
-    var a = b.getAttribute('data-ec'), em = $('#regEmail'), p = emailPanel();
-    if (a === 'use') { em.value = b.getAttribute('data-v'); confirmedEmail = em.value.trim().toLowerCase(); p.hidden = true; sync(); next(); }
-    else if (a === 'ok') { confirmedEmail = em.value.trim().toLowerCase(); p.hidden = true; next(); }
-    else { p.hidden = true; try { em.focus(); em.select(); } catch (x) {} }
+  // Last screen: show the email big and ask the parent to confirm it before sending.
+  var ecShownFor = '';
+  function renderEmailConfirm() {
+    var em = val('Registrant Email').trim();
+    if (em.toLowerCase() !== ecShownFor) {
+      // the email changed since they last confirmed it, so ask again
+      $$('input[name="_email_ok"]').forEach(function (r) { r.checked = false; });
+      $('#ecFix').value = em;
+      ecShownFor = em.toLowerCase();
+    }
+    $('#ecEmail').textContent = em;
+    var b = betterEmail(em), sug = $('#ecSug');
+    if (b) { sug.innerHTML = 'This may have a typing mistake. Did you mean <strong>' + esc(b) + '</strong>? <button type="button" class="ec-use" data-ec-use="' + esc(b) + '">Yes, use this one</button>'; sug.hidden = false; }
+    else sug.hidden = true;
+    $('#ecFixWrap').hidden = checkedVal('_email_ok') !== 'no';
+  }
+  function setEmail(v, confirmed) {
+    $('#regEmail').value = v;
+    $('#ecFix').value = v;
+    ecShownFor = v.trim().toLowerCase();
+    if (confirmed) { var y = $('input[name="_email_ok"][value="yes"]'); if (y) y.checked = true; }
+    sync(); renderEmailConfirm(); pageOneHint(); queueSave();
+  }
+  form.addEventListener('click', function (e) {
+    var u = e.target.closest && e.target.closest('[data-ec-use]'); if (!u) return;
+    setEmail(u.getAttribute('data-ec-use'), list[cur] === scReview);
   });
+  // Typing a correction on the last screen updates the real email field as they type.
+  $('#ecFix').addEventListener('input', function () {
+    var v = this.value.trim();
+    $('#regEmail').value = v; ecShownFor = v.toLowerCase();
+    $('#ecEmail').textContent = v || '(empty)';
+    var b = betterEmail(v), sug = $('#ecSug');
+    if (b) { sug.innerHTML = 'Did you mean <strong>' + esc(b) + '</strong>? <button type="button" class="ec-use" data-ec-use="' + esc(b) + '">Yes, use this one</button>'; sug.hidden = false; } else sug.hidden = true;
+  });
+  $('#regEmail').addEventListener('blur', pageOneHint);
+  $('#regEmail').addEventListener('input', function () { if (!betterEmail(this.value)) { var h = $('#regEmailHint'); if (h) h.hidden = true; } });
+
   function next() {
     var bad = validate(list[cur]); if (bad) { focusBad(bad); return; }
-    if (list[cur] === scYou) {
-      var emv = val('Registrant Email').trim();
-      if (emv.toLowerCase() !== confirmedEmail) { askEmail(emv); return; }
-      sendPartial('Finished page 1');
-    }
+    if (list[cur] === scYou) sendPartial('Finished page 1');
     show(cur + 1);
   }
   function back() { show(cur - 1); }
@@ -343,6 +369,7 @@ document.addEventListener('DOMContentLoaded', function () {
       $$('.sw', el).forEach(function (x) { x.textContent = m === 'self' ? x.getAttribute('data-you') : x.getAttribute('data-he'); });
       var ta = $('textarea', el); ta.placeholder = m === 'self' ? 'Your character, your struggles, your strengths, anything that will help your mentors know you.' : 'His character, his struggles, his strengths, anything that will help his mentors know him.';
     });
+    var ecw = $('#ecFixWrap'); if (ecw) ecw.hidden = checkedVal('_email_ok') !== 'no';
     var anySummer = boyEls.some(function (el) { return /^Summer/.test(campOf(el)); });
     $('#summerWrap').hidden = !anySummer;
     var paid = checkedVal('How Much Paid So Far');
@@ -499,6 +526,7 @@ document.addEventListener('DOMContentLoaded', function () {
       $('.where-d', w).hidden = !uganda; $('.where-c', w).hidden = uganda;
     }
     if (/Name$/.test(t.name) && /^Boy 1 /.test(t.name) && mode() === 'self') t.dataset.touched = '1';
+    if (t.name === '_email_ok' && t.value === 'no') { setTimeout(function () { var f = $('#ecFix'); try { f.focus(); f.select(); } catch (x) {} }, 50); }
     var box = t.closest('.err'); if (box) { box.classList.remove('err'); var fe = box.querySelector('.f-err'); if (fe) fe.parentNode.removeChild(fe); }
     sync();
   }
@@ -584,7 +612,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var v = {};
     $$('input,select,textarea').forEach(function (el) {
       if (inIdleMount(el)) return;
-      if (!el.name || el.type === 'hidden' || el.type === 'file' || el.type === 'submit' || el.name === '_gotcha' || el.name === 'Consent Confirmed') return;
+      if (!el.name || el.type === 'hidden' || el.type === 'file' || el.type === 'submit' || el.name === '_gotcha' || el.name === '_email_ok' || el.name === 'Consent Confirmed') return;
       if (el.type === 'radio') { if (el.checked) v[el.name] = el.value; }
       else if (el.type === 'checkbox') { v[el.name] = v[el.name] || []; if (el.checked) v[el.name].push(el.value); }
       else v[el.name] = el.value;

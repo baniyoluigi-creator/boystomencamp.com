@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Poppins:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261102n">
-<link rel="stylesheet" href="apply-form.css?v=20261030h">
+<link rel="stylesheet" href="apply-form.css?v=20261212a">
 <style>
   details.intake-details{max-width:760px;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;margin:22px 0;background:var(--white);}
   details.intake-details summary{cursor:pointer;font-family:var(--font-display);font-weight:700;color:var(--green-800);list-style:none;display:flex;align-items:center;gap:8px;}
@@ -394,6 +394,24 @@
                 </div>
               </div>
             </div>
+            <div class="email-confirm" id="emailConfirm">
+              <fieldset class="fs" data-required>
+                <legend class="lg">Last step: is this email address correct? *</legend>
+                <p class="ec-email" id="ecEmail"></p>
+                <p class="hint" style="margin:0 0 12px;">Your confirmation, the payment details and your next steps will be sent to this email. Please check every letter.</p>
+                <p class="ec-sug" id="ecSug" hidden></p>
+                <div class="opt-grid one">
+                  <label class="opt"><input type="radio" name="_email_ok" value="yes"><span class="opt-box">Yes, this email is correct</span></label>
+                  <label class="opt"><input type="radio" name="_email_ok" value="no"><span class="opt-box">No, let me correct it</span></label>
+                </div>
+              </fieldset>
+              <div class="cond" id="ecFixWrap" hidden style="margin-top:12px;">
+                <div class="field">
+                  <label for="ecFix">Type your correct email address *</label>
+                  <input type="email" id="ecFix" data-kind="email" autocomplete="email" inputmode="email" required>
+                </div>
+              </div>
+            </div>
             <label class="check-row" style="margin-top:22px;"><input type="checkbox" name="Consent Confirmed" value="Yes" data-need-check> <span id="consentText">I confirm these details are correct.</span></label>
             <label class="check-row" style="margin-top:14px;"><input type="checkbox" name="Wants Call"> I would like a team member to call me.</label>
           </section>
@@ -565,8 +583,8 @@
     </div>
   </div>
 </footer>
-<script src="main.js?v=20261112a"></script>
-<script src="apply-form.js?v=20261030h"></script>
+<script src="main.js?v=20261212a"></script>
+<script src="apply-form.js?v=20261212a"></script>
 <script src="/apply-cta.js?v=20261108a" defer></script>
 </body>
 </html>
