@@ -408,10 +408,10 @@ document.addEventListener('DOMContentLoaded', function () {
           var his = boys > 1 ? 'their places' : 'his place';
           var pl = window.b2mPlan || {};
           function planLine() {
-            if (pl.plan === 'Pay in full' && pl.now) return 'One more step. Please pay the full camp fee of ' + pl.now + ' using the details below.';
-            if (pl.plan === 'Pay half now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, which is half of the camp fee, using the details below. The balance of ' + pl.balance + ' is due 7 days before the camp.';
-            if (pl.plan === 'Pay part now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, using the details below. The balance of ' + pl.balance + ' is due 7 days before the camp.';
-            return 'One more step to secure ' + his + '. Please pay using the details below.';
+            if (pl.plan === 'Pay in full' && pl.now) return 'One more step. Please pay the full camp fee of ' + pl.now + '. Tap Show me how to pay below for the bank details.';
+            if (pl.plan === 'Pay half now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, which is half of the camp fee. The balance of ' + pl.balance + ' is due 7 days before the camp. Tap Show me how to pay below for the bank details.';
+            if (pl.plan === 'Pay part now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now. The balance of ' + pl.balance + ' is due 7 days before the camp. Tap Show me how to pay below for the bank details.';
+            return 'One more step to secure ' + his + '. Tap Show me how to pay below for the bank details.';
           }
           if (id === 'applyForm') {
             var head = boys > 1
@@ -424,6 +424,8 @@ document.addEventListener('DOMContentLoaded', function () {
             box.innerHTML = '<h3>Thank you. Your message has been received.</h3><p>We will get back to you as soon as we can. For anything urgent, chat with us on WhatsApp using the green button on this page.</p>';
           }
           form.parentNode.replaceChild(box, form);
+          // shorter paragraphs are easier to read on a phone
+          box.innerHTML = box.innerHTML.replace(' Please check your email now.', '</p><p>Please check your email now.').replace(' If you have any further questions', '</p><p>If you have any further questions');
 
           if (id === 'applyForm') {
             // After registering, show only the thank-you and the payment steps.
@@ -475,12 +477,32 @@ document.addEventListener('DOMContentLoaded', function () {
             if (fullPaid) {
               box.querySelector('p').textContent = 'We have noted your payment of the full camp fee and will confirm ' + his + ' within 24 hours. There is nothing more to pay.';
             }
-            panel.hidden = fullPaid;
-            var more = document.createElement('div');
-            more.className = 'card';
-            more.style.marginTop = '24px';
-            more.innerHTML = '<h3>Registering more boys?</h3><p class="muted">Another son, a nephew, or a boy from another family. It takes only a few minutes.</p><p><a class="btn btn-gold" href="apply.html">Register another boy or family</a></p>';
-            panel.parentNode.insertBefore(more, panel.nextSibling);
+            // The bank details stay one tap away instead of filling the screen.
+            panel.hidden = true;
+            if (!fullPaid) {
+              var show = document.createElement('p');
+              show.style.marginTop = '16px';
+              show.innerHTML = '<button type="button" class="btn btn-gold" id="showPay">Show me how to pay</button>';
+              box.appendChild(show);
+              show.querySelector('button').addEventListener('click', function () {
+                panel.hidden = false; show.hidden = true;
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+            }
+            var more = document.createElement('p');
+            more.className = 'muted';
+            more.style.marginTop = '18px';
+            more.innerHTML = 'Registering another boy or family? <a href="apply.html">Start a new registration</a>.';
+            box.appendChild(more);
+          }
+          if (id === 'applyForm') {
+            // After registering, only the acknowledgement stays on the screen.
+            document.body.classList.add('b2m-done');
+            ['.page-head', '.camp-teaser-wrap', '#parents-questions', '.site-footer'].forEach(function (sel) {
+              var n = document.querySelector(sel); if (n) n.hidden = true;
+            });
+            var grid = document.querySelector('.apply-grid');
+            if (grid && grid.children[1]) grid.children[1].hidden = true;
           }
           window.scrollTo({ top: 0, behavior: 'smooth' });
         })
