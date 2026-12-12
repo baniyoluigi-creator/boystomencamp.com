@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '</div></fieldset>' +
       '<div class="cond phone-num" hidden style="margin-top:14px;">' + textField(p + 'Phone', 'A number we can use to speak to him', { type: 'tel', kind: 'phone', inputmode: 'tel', ph: 'e.g. 0775 123 456', hint: 'We may call him to welcome him and prepare him for the camp.' }) + '</div></div>' +
       '<div><fieldset class="fs"><legend class="lg"><span class="sw" data-he="What change do you hope the camp will bring in him?" data-you="What change do you hope the camp will bring in you?">What change do you hope the camp will bring in him?</span> <span class="opt-tag">(tick all that fit)</span></legend><div class="outcomes">' +
-      OUTCOMES.map(function (o, k) { return '<label class="check-row outcome-row"><input type="checkbox" name="' + p + 'Desired Outcome" value="' + esc(o[0]) + '"> <span class="sw" data-he="' + esc(o[1]) + '" data-you="' + esc(OUTCOMES_SELF[k]) + '">' + esc(o[1]) + '</span></label>'; }).join('') +
+      OUTCOMES.map(function (o, k) { return '<label class="check-row outcome-row"><input type="checkbox" name="' + p + 'Desired Outcome" value="' + esc(o[0]) + '"> <span class="oc"><strong class="oc-t">' + esc(o[0]) + '</strong><small class="sw" data-he="' + esc(o[1]) + '" data-you="' + esc(OUTCOMES_SELF[k]) + '">' + esc(o[1]) + '</small></span></label>'; }).join('') +
       '</div></fieldset></div>' +
       '<div class="field"><label for="' + uid() + '"><span class="sw" data-he="Tell us about him in your own words" data-you="Tell us about yourself in your own words">Tell us about him in your own words</span> <span class="lbl-opt">(optional)</span></label>' +
       '<textarea name="' + p + 'About Him" rows="4" placeholder="His character, his struggles, his strengths, anything that will help his mentors know him."></textarea></div>' +
@@ -366,6 +366,7 @@ document.addEventListener('DOMContentLoaded', function () {
       $('.lbl-name', el).textContent = m === 'self' ? 'Your full name' : (m === 'parent' ? 'Your son’s full name' : 'His full name');
       $('.boy-parent', el).hidden = !diffParents();
       var ph = $('.phone-block', el); ph.hidden = (m === 'self');
+      $$('.oc-t', el).forEach(function (x) { x.hidden = m === 'self'; });
       $$('.sw', el).forEach(function (x) { x.textContent = m === 'self' ? x.getAttribute('data-you') : x.getAttribute('data-he'); });
       var ta = $('textarea', el); ta.placeholder = m === 'self' ? 'Your character, your struggles, your strengths, anything that will help your mentors know you.' : 'His character, his struggles, his strengths, anything that will help his mentors know him.';
     });
