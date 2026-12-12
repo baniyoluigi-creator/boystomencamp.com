@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Poppins:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261102n">
-<link rel="stylesheet" href="apply-form.css?v=20261212d">
+<link rel="stylesheet" href="apply-form.css?v=20261212e">
 <style>
   details.intake-details{max-width:760px;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;margin:22px 0;background:var(--white);}
   details.intake-details summary{cursor:pointer;font-family:var(--font-display);font-weight:700;color:var(--green-800);list-style:none;display:flex;align-items:center;gap:8px;}
@@ -81,7 +81,7 @@
   <div class="container">
     <p class="crumb">Apply</p>
     <h1>Start the registration</h1>
-    <p class="lede">This is the first real step toward camp. It takes a few minutes, and our team will confirm his place once the booking fee is received.</p>
+    <p class="lede">This is the first real step toward the camp. It takes a few minutes, and our team will confirm his place once payment is received.</p>
   </div>
 </section>
 
@@ -114,8 +114,7 @@
     <p class="muted" style="margin-bottom:14px;">7-Day Residential Camp &middot; 13 to 19 December 2026 &middot; St. Elizabeth SSS Nkoowe</p>
     <div class="fee-card">
       <b>Fee:</b> UGX 500,000 or USD 150<br>
-      <b>Booking fee:</b> UGX 50,000 secures his place. It counts toward the fee. It is not refunded at any time after it is paid, even if your son moves to another camp or is withdrawn.<br>
-      <b>Instalment plans available.</b> Balance cleared before the camp begins.
+      <b>The camp starts on 13 December, so the full fee is now due.</b>
     </div>
     <p class="muted mt-lg">One intake covers every age from 8 to 23. Your son joins the cluster for his age when he arrives.</p>
     <div class="intake-actions camp-k">
@@ -132,8 +131,8 @@
     <p class="muted" style="margin-bottom:14px;">7-Day Residential Camp &middot; 10 to 16 January 2027 &middot; St. Joseph's College Ombaci, Arua City</p>
     <div class="fee-card">
       <b>Fee:</b> UGX 400,000 or USD 120<br>
-      <b>Booking fee:</b> UGX 50,000 secures his place. It counts toward the fee. It is not refunded at any time after it is paid, even if your son moves to another camp or is withdrawn.<br>
-      <b>Instalment plans available.</b> Balance cleared before the camp begins.
+      <b>Ways to pay:</b> in full (recommended), half now, or reserve his place with UGX 50,000, which is non-refundable and counts toward the fee.<br>
+      The balance is due 7 days before the camp.
     </div>
     <p class="muted mt-lg">One intake covers every age from 8 to 23. Your son joins the cluster for his age when he arrives.</p>
     <div class="intake-actions camp-a">
@@ -150,8 +149,8 @@
     <p class="muted" style="margin-bottom:14px;">8-Day Residential Camp &middot; 7 to 16 July 2027 &middot; Kampala (venue confirmed on registration)</p>
     <div class="fee-card">
       <b>Fee:</b> USD 300<br>
-      <b>Booking fee:</b> USD 50 secures his place. It counts toward the fee. It is not refunded at any time after it is paid, even if your son moves to another camp or is withdrawn.<br>
-      <b>Instalment plans available.</b> Balance cleared before the camp begins.
+      <b>Ways to pay:</b> in full (recommended), half now, or reserve his place with USD 50, which is non-refundable and counts toward the fee.<br>
+      The balance is due 7 days before the camp.
     </div>
     <p class="muted" style="margin-top:6px;">A UGX equivalent can be arranged on request at the time of payment.</p>
     <p class="summer-for"><b>Why a Summer Camp?</b> Every intake is open to boys and young men from anywhere, including those living abroad. The Summer Camp exists because many families in the diaspora cannot fit the Ugandan school holiday dates, and their summer holiday is longer, so July gives them more time. It suits boys on their summer holidays, including those in international schools and children raised abroad who want to reconnect with the motherland. It is also a good fit for Senior 6 vacationists, preparing them to begin university life with more focus. Boys living in Uganda are welcome too.</p>
@@ -308,15 +307,24 @@
 
           <!-- 5. Payment -->
           <section class="wiz-screen" id="sc-pay" hidden>
-            <h3>The booking fee</h3>
-            <p class="wiz-sub">A booking fee secures each boy's place. After you submit, you will see exactly how to pay. Paying before registering is fine, just tell us below.</p>
+            <h3>Paying for the camp</h3>
+            <p class="wiz-sub">Choose how you would like to pay. After you submit, you will see the bank details and simple steps. If you have already paid, just tell us below.</p>
             <div class="wiz-stack">
-              <div class="fee-total"><small>Booking fee</small><strong id="feeTotalValue"></strong><span id="feeTotalNote"></span></div>
+              <div class="fee-total"><small>Total camp fee</small><strong id="feeTotalValue"></strong><span id="feeTotalNote"></span></div>
+              <fieldset class="fs" data-required id="planSet">
+                <legend class="lg">How would you like to pay? *</legend>
+                <div class="opt-grid one plan-grid">
+                  <label class="opt plan-full"><input type="radio" name="Payment Plan" value="Pay in full"><span class="opt-box">Pay in full <span class="rec-tag">Recommended</span><span class="opt-fee" id="planFull"></span><small>One payment, and everything is settled.</small></span></label>
+                  <label class="opt plan-later"><input type="radio" name="Payment Plan" value="Pay half now"><span class="opt-box">Pay half now<span class="opt-fee" id="planHalf"></span><small>The balance is due 7 days before the camp.</small></span></label>
+                  <label class="opt plan-later plan-plain"><input type="radio" name="Payment Plan" value="Reserve a place"><span class="opt-box">Reserve a place<span class="opt-fee" id="planRes"></span><small>This amount is non-refundable. It counts toward the fee, and the balance is due 7 days before the camp.</small></span></label>
+                </div>
+                <p class="hint" id="planNearNote" hidden></p>
+              </fieldset>
               <fieldset class="fs" data-required id="paidSoFar">
-                <legend class="lg">Have you made any payment yet? *</legend>
+                <legend class="lg">Have you already paid any amount? *</legend>
                 <div class="opt-grid one">
-                  <label class="opt"><input type="radio" name="How Much Paid So Far" value="Paid in full"><span class="opt-box">I have paid in full<small>The whole camp fee</small></span></label>
-                  <label class="opt"><input type="radio" name="How Much Paid So Far" value="Paid some"><span class="opt-box">I have paid some of it<small>The booking fee, or any part of the camp fee</small></span></label>
+                  <label class="opt"><input type="radio" name="How Much Paid So Far" value="Paid in full"><span class="opt-box">Yes, the full camp fee</span></label>
+                  <label class="opt"><input type="radio" name="How Much Paid So Far" value="Paid some"><span class="opt-box">Yes, part of it</span></label>
                   <label class="opt"><input type="radio" name="How Much Paid So Far" value="Not yet"><span class="opt-box">Not yet<small>I will pay after I submit</small></span></label>
                 </div>
               </fieldset>
@@ -339,7 +347,7 @@
               </div>
               <div class="cond" id="whoPaysWrap" hidden>
                 <fieldset class="fs">
-                  <legend class="lg">Who will pay the booking fee? <span class="opt-tag">(optional)</span></legend>
+                  <legend class="lg">Who will pay? <span class="opt-tag">(optional)</span></legend>
                   <div class="chips">
                     <label class="chip"><input type="radio" name="Who Is Paying" value="Me"><span>Me</span></label>
                     <label class="chip"><input type="radio" name="Who Is Paying" value="The parent or guardian"><span>The parent or guardian</span></label>
@@ -422,16 +430,16 @@
           <button type="button" class="btn btn-gold" id="wizNext">Next &rarr;</button>
           <button type="submit" class="btn btn-gold" id="wizSubmit" hidden>Submit Registration &rarr;</button>
         </div>
-        <p class="wiz-fine" id="wizFine">After you submit, you will see how to pay the booking fee. We will confirm his place within 24 hours of receiving it. To help if you get stuck, we keep your name and number once you finish the first page.</p>
+        <p class="wiz-fine" id="wizFine">After you submit, you will see how to pay. We will confirm his place within 24 hours of receiving your payment. To help if you get stuck, we keep your name and number once you finish the first page.</p>
         <noscript><p class="wiz-fine">This form needs JavaScript. Please switch it on, or message us on WhatsApp on +256 779 363 354.</p></noscript>
       </form>
 
       <div id="payPanel" hidden>
-        <h3 id="payHeading" class="mt-lg">Pay the booking fee to secure his place</h3>
+        <h3 id="payHeading" class="mt-lg">How to pay</h3>
         <div class="htp" id="how-to-pay">
           <p class="htp-intro">Payment is by bank transfer or deposit. Not sure how to do it? Choose the way that suits you below and follow the simple steps. It takes only a few minutes.</p>
 
-          <div class="htp-booking"><b>Booking fee to secure his place</b><span id="htp-booking-text">UGX 50,000 for Kampala and Arua, or USD 50 for the Summer Camp. It counts toward the total fee. It is not refunded at any time after it is paid, even if your son moves to another camp or is withdrawn.</span></div>
+          <div class="htp-booking"><b>Amount to pay now</b><span id="htp-booking-text">UGX 50,000 for Kampala and Arua, or USD 50 for the Summer Camp. It counts toward the total fee. It is not refunded at any time after it is paid, even if your son moves to another camp or is withdrawn.</span></div>
 
           <div class="htp-account">
             <div class="htp-bank-line"><span class="htp-bank-dot"></span>Centenary Bank, Wakiso Branch</div>
@@ -583,8 +591,8 @@
     </div>
   </div>
 </footer>
-<script src="main.js?v=20261212b"></script>
-<script src="apply-form.js?v=20261212c"></script>
+<script src="main.js?v=20261212e"></script>
+<script src="apply-form.js?v=20261212e"></script>
 <script src="/apply-cta.js?v=20261108a" defer></script>
 </body>
 </html>

@@ -406,13 +406,20 @@ document.addEventListener('DOMContentLoaded', function () {
           var paid = (data.get('Booking Fee Paid') || '').indexOf('Yes') === 0;
           var boys = parseInt(data.get('Number Of Boys'), 10) || 1;
           var his = boys > 1 ? 'their places' : 'his place';
+          var pl = window.b2mPlan || {};
+          function planLine() {
+            if (pl.plan === 'Pay in full' && pl.now) return 'One more step. Please pay the full camp fee of ' + pl.now + ' using the details below.';
+            if (pl.plan === 'Pay half now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, which is half of the camp fee, using the details below. The balance of ' + pl.balance + ' is due 7 days before the camp.';
+            if (pl.plan === 'Reserve a place' && pl.now) return 'One more step. Please pay ' + pl.now + ' to reserve ' + his + ', using the details below. The balance of ' + pl.balance + ' is due 7 days before the camp.';
+            return 'One more step to secure ' + his + '. Please pay using the details below.';
+          }
           if (id === 'applyForm') {
             var head = boys > 1
               ? '<h3>Thank you. Your registration for ' + boys + ' boys has been received.</h3>'
               : '<h3>Thank you. Your registration has been received.</h3>';
             box.innerHTML = paid
               ? head + '<p>We have noted your payment and will confirm ' + his + ' within 24 hours. If you still have a balance to pay, the details are below. Please check your email now. We have just sent you a confirmation with your next steps. Look in your spam folder too. If you have any further questions, feel free to contact us on +256 779 363 354 or +256 775 502 323.</p>'
-              : head + '<p>One more step to secure ' + his + '. Pay the booking fee using the details below, then <a href="attach-proof.html">attach your proof of payment</a> on our website. We will confirm ' + his + ' within 24 hours of receiving it. Please check your email now. We have just sent you a confirmation with your next steps and a button to upload your proof of payment once you have paid. Look in your spam folder too. If you have any further questions, feel free to contact us on +256 779 363 354 or +256 775 502 323.</p>';
+              : head + '<p>' + planLine() + ' Then <a href="attach-proof.html">attach your proof of payment</a> on our website. We will confirm ' + his + ' within 24 hours of receiving it. Please check your email now. We have just sent you a confirmation with your next steps and a button to upload your proof of payment once you have paid. Look in your spam folder too. If you have any further questions, feel free to contact us on +256 779 363 354 or +256 775 502 323.</p>';
           } else {
             box.innerHTML = '<h3>Thank you. Your message has been received.</h3><p>We will get back to you as soon as we can. For anything urgent, chat with us on WhatsApp using the green button on this page.</p>';
           }
@@ -445,18 +452,25 @@ document.addEventListener('DOMContentLoaded', function () {
             var total = data.get('Booking Fee Total') || '';
             var loc = data.get('Location') || '';
             var text = document.getElementById('htp-booking-text');
-            if (text && total) {
+            if (text && pl.now && !paid) {
+              text.textContent = pl.plan === 'Pay in full'
+                ? pl.now + ', the full camp fee.'
+                : pl.now + ' now. The balance of ' + pl.balance + ' is due 7 days before the camp.' + (pl.plan === 'Reserve a place' ? ' The amount paid to reserve a place is non-refundable.' : '');
+            } else if (text && pl.full && paid) {
+              var bk0 = document.querySelector('.htp-booking b'); if (bk0) bk0.textContent = 'Total camp fee';
+              text.textContent = pl.full + '. Please pay any balance by 7 days before the camp.';
+            } else if (text && total) {
               text.textContent = total + ' secures ' + his + '. It counts toward the total fee and is non-refundable.';
             } else if (text && loc) {
               text.textContent = loc.indexOf('Summer Camp') === 0
                 ? 'USD 50 secures his place at the Summer Camp. It counts toward the total fee and is non-refundable.'
                 : 'UGX 50,000 secures his place. It counts toward the total fee and is non-refundable.';
             }
-            var bk = document.querySelector('.htp-booking b');
-            if (bk && boys > 1) bk.textContent = 'Booking fee to secure their places';
             var heading = document.getElementById('payHeading');
             if (heading && paid) heading.textContent = 'Paying the balance';
-            else if (heading && boys > 1) heading.textContent = 'Pay the booking fee to secure their places';
+            else if (heading && pl.plan === 'Pay in full') heading.textContent = 'Pay the camp fee';
+            else if (heading && pl.plan === 'Pay half now') heading.textContent = 'Pay half of the camp fee';
+            else if (heading && pl.plan === 'Reserve a place') heading.textContent = boys > 1 ? 'Reserve their places' : 'Reserve his place';
             var fullPaid = data.get('How Much Paid So Far') === 'Paid in full';
             if (fullPaid) {
               box.querySelector('p').textContent = 'We have noted your payment of the full camp fee and will confirm ' + his + ' within 24 hours. There is nothing more to pay.';

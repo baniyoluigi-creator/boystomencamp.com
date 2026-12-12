@@ -9,9 +9,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var LISTS = window.B2M_LISTS || { districts: [], countries: [] };
 
   var CAMPS = [
-    { value: 'Kampala — 13–19 Dec 2026 — UGX 500,000 / USD 150', name: 'Kampala', dates: '13 to 19 December 2026', fee: 'UGX 500,000 or USD 150', cur: 'UGX', book: 50000 },
-    { value: 'Arua — 10–16 Jan 2027 — UGX 400,000 / USD 120', name: 'Arua', dates: '10 to 16 January 2027', fee: 'UGX 400,000 or USD 120', cur: 'UGX', book: 50000 },
-    { value: 'Summer Camp — Kampala — 7–16 Jul 2027 — USD 300', name: 'Summer Camp, Kampala', dates: '7 to 16 July 2027', fee: 'USD 300', cur: 'USD', book: 50 }
+    { value: 'Kampala — 13–19 Dec 2026 — UGX 500,000 / USD 150', name: 'Kampala', dates: '13 to 19 December 2026', fee: 'UGX 500,000 or USD 150', cur: 'UGX', book: 50000, full: 500000, usd: 150, start: '2026-12-13' },
+    { value: 'Arua — 10–16 Jan 2027 — UGX 400,000 / USD 120', name: 'Arua', dates: '10 to 16 January 2027', fee: 'UGX 400,000 or USD 120', cur: 'UGX', book: 50000, full: 400000, usd: 120, start: '2027-01-10' },
+    { value: 'Summer Camp — Kampala — 7–16 Jul 2027 — USD 300', name: 'Summer Camp, Kampala', dates: '7 to 16 July 2027', fee: 'USD 300', cur: 'USD', book: 50, full: 300, usd: 300, start: '2027-07-07' }
   ];
   var RELATIONS = ['Father', 'Mother', 'Guardian', 'Other'];
   var HELPER_ROLES = ['Relative', 'Friend', 'Mentor', 'Someone else'];
@@ -424,6 +424,58 @@ document.addEventListener('DOMContentLoaded', function () {
     var parts = []; if (ugx) parts.push('UGX ' + ugx.toLocaleString('en-US')); if (usd) parts.push('USD ' + usd);
     return parts.join(' and ');
   }
+  /* ---------- payment plan: full, half or reserve ---------- */
+  function money(ugx, usd) {
+    var parts = []; if (ugx) parts.push('UGX ' + Math.round(ugx).toLocaleString('en-US')); if (usd) parts.push('USD ' + Math.round(usd).toLocaleString('en-US'));
+    return parts.join(' and ');
+  }
+  function sums() {
+    var t = { full: [0, 0], half: [0, 0], res: [0, 0], abroadFull: 0 };
+    boyEls.forEach(function (el) {
+      var c = campInfo(campOf(el)); if (!c) return;
+      var k = c.cur === 'USD' ? 1 : 0;
+      t.full[k] += c.full; t.half[k] += c.full / 2; t.res[k] += c.book; t.abroadFull += c.usd;
+    });
+    return t;
+  }
+  // a camp starting in 7 days or less: only full payment makes sense
+  function nearCamp() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var near = null;
+    boyEls.forEach(function (el) {
+      var c = campInfo(campOf(el)); if (!c || near) return;
+      var d = new Date(c.start + 'T00:00:00');
+      if ((d - today) / 864e5 <= 7) near = c;
+    });
+    return near;
+  }
+  function planInfo() {
+    var t = sums(), plan = checkedVal('Payment Plan'), abroad = familyUganda() === false && !t.full[1];
+    var full = money(t.full[0], t.full[1]), now = '', bal = '';
+    if (plan === 'Pay in full') now = full;
+    else if (plan === 'Pay half now') { now = money(t.half[0], t.half[1]); bal = now; }
+    else if (plan === 'Reserve a place') { now = money(t.res[0], t.res[1]); bal = money(t.full[0] - t.res[0], t.full[1] - t.res[1]); }
+    return { plan: plan, full: full, now: now, balance: bal, t: t, usdAlt: abroad ? 'USD ' + t.abroadFull : '' };
+  }
+  function updatePlan() {
+    var t = sums(), has = t.full[0] || t.full[1];
+    var full = money(t.full[0], t.full[1]);
+    var alt = familyUganda() === false && t.abroadFull && !t.full[1] ? ' (or USD ' + t.abroadFull + ')' : '';
+    var altHalf = familyUganda() === false && t.abroadFull && !t.full[1] ? ' (or USD ' + (t.abroadFull / 2) + ')' : '';
+    $('#planFull').textContent = has ? full + alt : '';
+    $('#planHalf').textContent = has ? money(t.half[0], t.half[1]) + altHalf + ' now' : '';
+    $('#planRes').textContent = has ? money(t.res[0], t.res[1]) + ' now' : '';
+    var near = nearCamp(), note = $('#planNearNote');
+    $$('.plan-later').forEach(function (l) { l.hidden = !!near; });
+    if (near) {
+      var picked = $('input[name="Payment Plan"]:checked');
+      if (picked && picked.value !== 'Pay in full') picked.checked = false;
+      note.textContent = 'The ' + near.name + ' camp starts on ' + near.dates.split(' to ')[0] + ' ' + near.dates.split(' ').slice(-2).join(' ') + ', so the full fee is now due.';
+      note.hidden = false;
+    } else note.hidden = true;
+    var pi = planInfo(); window.b2mPlan = pi;
+    return pi;
+  }
   function sync() {
     refreshLabels();
     // copy page 1 details into the parent proxies
@@ -444,7 +496,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (mode() === 'self') { var cs = form.elements['Number Of Boys']; if (cs && cs.value !== '1') { cs.value = '1'; setCount(1); } }
     // booking fee fields
     var paid = checkedVal('How Much Paid So Far');
-    form.elements['Booking Fee Paid'].value = paid && paid !== 'Not yet' ? 'Yes (I have paid)' : (paid ? 'Not yet (I will pay after submitting)' : '');
+    var pi = updatePlan();
+    var planTxt = pi.plan ? ', plans to ' + pi.plan.toLowerCase() + (pi.now ? ' (' + pi.now + ')' : '') : '';
+    form.elements['Booking Fee Paid'].value = paid && paid !== 'Not yet' ? 'Yes (I have paid)' + planTxt : (paid ? 'Not yet (I will pay after submitting)' + planTxt : (pi.plan ? 'Plan' + planTxt : ''));
     form.elements['Booking Fee Total'].value = feeText();
     form.elements['Location'].value = boyEls[0] ? (campOf(boyEls[0]) || defaultCamp) : defaultCamp;
     // phone box appears once a phone type that needs a number is chosen
@@ -454,10 +508,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var chk = checkedVal('Boy ' + (i + 1) + ' Age');
       $('.age-note', el).textContent = chk ? clusterFor(parseInt(chk, 10)) : '';
     });
-    $('#feeTotalValue').textContent = feeText() || 'Choose a camp for each boy';
-    $('#feeTotalNote').textContent = boyEls.length > 1
-      ? 'This is the booking fee for ' + boyEls.length + ' boys. It secures their places, counts toward the camp fees and is non-refundable.'
-      : 'This secures his place, counts toward the camp fee and is non-refundable.';
+    var st = sums();
+    $('#feeTotalValue').textContent = money(st.full[0], st.full[1]) || 'Choose a camp for each boy';
+    $('#feeTotalNote').textContent = boyEls.length > 1 ? 'For ' + boyEls.length + ' boys.' : '';
     // turn off anything inside a hidden conditional block so it is not sent
     $$('input,select,textarea').forEach(function (el) {
       if (el.id === 'proofFile') return;
@@ -522,8 +575,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     h += '</div>';
     var paid = checkedVal('How Much Paid So Far');
-    h += '<div class="sum-card"><header><h4>Booking fee</h4><button type="button" class="chg" data-goto="pay">Edit details</button></header><p><strong>' + esc(feeText()) + '</strong></p>' +
-         '<p>Paid so far: ' + esc(paid || 'not answered') + '</p></div>';
+    var pr = planInfo();
+    h += '<div class="sum-card"><header><h4>Payment</h4><button type="button" class="chg" data-goto="pay">Edit details</button></header><p><strong>' + esc(pr.plan || 'Plan not chosen') + (pr.now ? ', ' + esc(pr.now) : '') + '</strong></p>' +
+         '<p>Total camp fee ' + esc(pr.full) + '</p><p>Already paid ' + esc(paid ? paid.toLowerCase() : 'not answered') + '</p></div>';
     $('#reviewMount').innerHTML = '<div class="sum">' + h + '</div>';
   }
 

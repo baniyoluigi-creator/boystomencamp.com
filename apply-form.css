@@ -198,3 +198,23 @@ legend.lg .opt-tag,.wiz .field > label .lbl-opt{font-size:.86rem;}
 .opt-box{font-size:.97rem;}
 .opt input:checked + .opt-box{color:var(--green-800);font-weight:600;}
 .chip input:checked + span{color:#fff;font-weight:600;}
+
+/* Short answer buttons: soft tints of the site colours, full colour with a tick when chosen (12 Dec 2026) */
+.chips .chip:nth-child(4n+1) span{background:#E3F3F2;border-color:#9CD3CF;color:#0E5D5A;}
+.chips .chip:nth-child(4n+2) span{background:#FBF2D9;border-color:#E6C77E;color:#7A5410;}
+.chips .chip:nth-child(4n+3) span{background:#FBE9E1;border-color:#EDB59D;color:#8E3A20;}
+.chips .chip:nth-child(4n+4) span{background:#E4EFF9;border-color:#A9C8E6;color:#1E4B7A;}
+.chips .chip:nth-child(4n+1) input:checked + span{background:#0E5D5A;border-color:#0E5D5A;color:#fff;}
+.chips .chip:nth-child(4n+2) input:checked + span{background:#CC9A2E;border-color:#CC9A2E;color:#1B2018;}
+.chips .chip:nth-child(4n+3) input:checked + span{background:#B54B2C;border-color:#B54B2C;color:#fff;}
+.chips .chip:nth-child(4n+4) input:checked + span{background:#1E4B7A;border-color:#1E4B7A;color:#fff;}
+.chips .chip input:checked + span::before{content:"\2713\00a0";font-weight:700;}
+
+/* Payment choices */
+.rec-tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--green-700);color:#fff;font-size:.74rem;font-weight:700;letter-spacing:.02em;vertical-align:middle;}
+.plan-grid .opt-fee{font-size:1.05rem;color:var(--green-800);font-weight:700;}
+.plan-full .opt-box{border-color:var(--gold-500);}
+.plan-plain .opt-box{background:#fff;}
+.plan-plain .opt-fee{font-size:.95rem;color:var(--ink-soft);font-weight:600;}
+.plan-later[hidden]{display:none;}
+.fee-total span:empty{display:none;}
