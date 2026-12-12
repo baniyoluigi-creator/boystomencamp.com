@@ -454,8 +454,27 @@ document.addEventListener('DOMContentLoaded', function () {
     var full = money(t.full[0], t.full[1]), now = '', bal = '';
     if (plan === 'Pay in full') now = full;
     else if (plan === 'Pay half now') { now = money(t.half[0], t.half[1]); bal = now; }
-    else if (plan === 'Reserve a place') { now = money(t.res[0], t.res[1]); bal = money(t.full[0] - t.res[0], t.full[1] - t.res[1]); }
+    else if (plan === 'Pay part now') {
+      var pa = partAmount(t), k = t.full[1] && !t.full[0] ? 1 : 0;
+      if (pa && !(t.full[0] && t.full[1])) {
+        var n0 = [0, 0]; n0[k] = pa;
+        now = money(n0[0], n0[1]); bal = money(t.full[0] - n0[0], t.full[1] - n0[1]);
+      } else { now = money(t.res[0], t.res[1]); bal = money(t.full[0] - t.res[0], t.full[1] - t.res[1]); }
+    }
     return { plan: plan, full: full, now: now, balance: bal, t: t, usdAlt: abroad ? 'USD ' + t.abroadFull : '' };
+  }
+  // the figure typed in "How much will you pay now?", as a number, or 0 if empty or below the minimum
+  function digits(v) { return parseInt(String(v || '').replace(/[^\d]/g, ''), 10) || 0; }
+  function partAmount(t) {
+    var k = t.full[1] && !t.full[0] ? 1 : 0, v = digits($('#partAmt').value);
+    return v >= t.res[k] && v < t.full[k] ? v : 0;
+  }
+  function partCheck() {
+    var t = sums(), k = t.full[1] && !t.full[0] ? 1 : 0, v = digits($('#partAmt').value);
+    if (t.full[0] && t.full[1]) return '';
+    if (!v) return 'Please type the amount you will pay now.';
+    if (v < t.res[k]) return 'The minimum is ' + money(k ? 0 : t.res[0], k ? t.res[1] : 0) + (boyEls.length > 1 ? ' (' + (k ? 'USD 50' : 'UGX 50,000') + ' for each boy).' : '.');
+    return '';
   }
   function updatePlan() {
     var t = sums(), has = t.full[0] || t.full[1];
@@ -464,12 +483,22 @@ document.addEventListener('DOMContentLoaded', function () {
     var altHalf = familyUganda() === false && t.abroadFull && !t.full[1] ? ' (or USD ' + (t.abroadFull / 2) + ')' : '';
     $('#planFull').textContent = has ? full + alt : '';
     $('#planHalf').textContent = has ? money(t.half[0], t.half[1]) + altHalf + ' now' : '';
-    $('#planRes').textContent = has ? money(t.res[0], t.res[1]) + ' now' : '';
+    $('#planRes').textContent = has ? 'From ' + money(t.res[0], t.res[1]) : '';
+    var k = t.full[1] && !t.full[0] ? 1 : 0, mixed = t.full[0] && t.full[1];
+    $('#planResNote').textContent = 'The first ' + (k ? 'USD 50' : 'UGX 50,000') + (boyEls.length > 1 ? ' for each boy' : '') + ' is non-refundable. The balance is due 7 days before the camp.';
+    var pw = $('#partWrap'), pin = $('#partAmt');
+    var wasHidden = pw.hidden;
+    pw.hidden = checkedVal('Payment Plan') !== 'Pay part now' || !!mixed;
+    $('#partCur').textContent = k ? 'USD' : 'UGX';
+    // when the box opens, start it at the minimum for all the boys
+    if (wasHidden && !pw.hidden && has && digits(pin.value) < (k ? t.res[1] : t.res[0])) pin.value = (k ? t.res[1] : t.res[0]).toLocaleString('en-US');
+    $('#partHint').textContent = has ? 'Any amount from ' + money(k ? 0 : t.res[0], k ? t.res[1] : 0) + ' up to the full fee of ' + money(k ? 0 : t.full[0], k ? t.full[1] : 0) + '.' : '';
     var near = nearCamp(), note = $('#planNearNote');
     $$('.plan-later').forEach(function (l) { l.hidden = !!near; });
     if (near) {
       var picked = $('input[name="Payment Plan"]:checked');
       if (picked && picked.value !== 'Pay in full') picked.checked = false;
+      $('#partWrap').hidden = true;
       note.textContent = 'The ' + near.name + ' camp starts on ' + near.dates.split(' to ')[0] + ' ' + near.dates.split(' ').slice(-2).join(' ') + ', so the full fee is now due.';
       note.hidden = false;
     } else note.hidden = true;
@@ -547,6 +576,10 @@ document.addEventListener('DOMContentLoaded', function () {
       if (fs.disabled || !visible(fs, root)) return;
       if (!fs.querySelector('input:checked')) { fail(fs, 'Please choose one.'); if (!first) first = fs.querySelector('input'); }
     });
+    var pa = $('#partAmt', root);
+    if (pa && !pa.disabled && visible(pa, root)) {
+      var pm = partCheck(); if (pm && !pa.closest('.field').classList.contains('err')) { fail(pa.closest('.field'), pm); if (!first) first = pa; }
+    }
     $$('input[data-need-check]', root).forEach(function (c) {
       if (c.disabled || !visible(c, root)) return;
       if (!c.checked) { fail(c.closest('.check-row'), 'Please tick this box to continue.'); if (!first) first = c; }
@@ -616,6 +649,17 @@ document.addEventListener('DOMContentLoaded', function () {
     sync();
   }
   form.addEventListener('change', onChange);
+  $('#partAmt').addEventListener('change', function () {
+    var t = sums(), k = t.full[1] && !t.full[0] ? 1 : 0, v = digits(this.value);
+    if (v) this.value = v.toLocaleString('en-US');
+    if (v && t.full[k] && v >= t.full[k]) {
+      var f = $('input[name="Payment Plan"][value="Pay in full"]'); if (f) { f.checked = true; this.value = ''; }
+      var h = $('#partHint'); sync();
+      var note = $('#planNearNote'); note.textContent = 'That covers the full fee, so we have chosen Pay in full for you.'; note.hidden = false;
+      return;
+    }
+    sync();
+  });
   form.addEventListener('input', function (e) { var box = e.target.closest && e.target.closest('.err'); if (box && e.target.value) { box.classList.remove('err'); var fe = box.querySelector('.f-err'); if (fe) fe.parentNode.removeChild(fe); } if (/^Registrant /.test(e.target.name)) sync(); });
 
   // "Apply Now" buttons above pick a camp

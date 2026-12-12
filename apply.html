@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Poppins:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261102n">
-<link rel="stylesheet" href="apply-form.css?v=20261212e">
+<link rel="stylesheet" href="apply-form.css?v=20261212f">
 <style>
   details.intake-details{max-width:760px;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;margin:22px 0;background:var(--white);}
   details.intake-details summary{cursor:pointer;font-family:var(--font-display);font-weight:700;color:var(--green-800);list-style:none;display:flex;align-items:center;gap:8px;}
@@ -131,7 +131,7 @@
     <p class="muted" style="margin-bottom:14px;">7-Day Residential Camp &middot; 10 to 16 January 2027 &middot; St. Joseph's College Ombaci, Arua City</p>
     <div class="fee-card">
       <b>Fee:</b> UGX 400,000 or USD 120<br>
-      <b>Ways to pay:</b> in full (recommended), half now, or reserve his place with UGX 50,000, which is non-refundable and counts toward the fee.<br>
+      <b>Ways to pay:</b> in full (recommended), half now, or pay part now, from UGX 50,000. The first UGX 50,000 is non-refundable and everything paid counts toward the fee.<br>
       The balance is due 7 days before the camp.
     </div>
     <p class="muted mt-lg">One intake covers every age from 8 to 23. Your son joins the cluster for his age when he arrives.</p>
@@ -149,7 +149,7 @@
     <p class="muted" style="margin-bottom:14px;">8-Day Residential Camp &middot; 7 to 16 July 2027 &middot; Kampala (venue confirmed on registration)</p>
     <div class="fee-card">
       <b>Fee:</b> USD 300<br>
-      <b>Ways to pay:</b> in full (recommended), half now, or reserve his place with USD 50, which is non-refundable and counts toward the fee.<br>
+      <b>Ways to pay:</b> in full (recommended), half now, or pay part now, from USD 50. The first USD 50 is non-refundable and everything paid counts toward the fee.<br>
       The balance is due 7 days before the camp.
     </div>
     <p class="muted" style="margin-top:6px;">A UGX equivalent can be arranged on request at the time of payment.</p>
@@ -316,7 +316,14 @@
                 <div class="opt-grid one plan-grid">
                   <label class="opt plan-full"><input type="radio" name="Payment Plan" value="Pay in full"><span class="opt-box">Pay in full <span class="rec-tag">Recommended</span><span class="opt-fee" id="planFull"></span><small>One payment, and everything is settled.</small></span></label>
                   <label class="opt plan-later"><input type="radio" name="Payment Plan" value="Pay half now"><span class="opt-box">Pay half now<span class="opt-fee" id="planHalf"></span><small>The balance is due 7 days before the camp.</small></span></label>
-                  <label class="opt plan-later plan-plain"><input type="radio" name="Payment Plan" value="Reserve a place"><span class="opt-box">Reserve a place<span class="opt-fee" id="planRes"></span><small>This amount is non-refundable. It counts toward the fee, and the balance is due 7 days before the camp.</small></span></label>
+                  <label class="opt plan-later plan-plain"><input type="radio" name="Payment Plan" value="Pay part now"><span class="opt-box">Pay part now<span class="opt-fee" id="planRes"></span><small id="planResNote">The first part is non-refundable. The balance is due 7 days before the camp.</small></span></label>
+                </div>
+                <div class="cond" id="partWrap" hidden style="margin-top:14px;">
+                  <div class="field">
+                    <label for="partAmt">How much will you pay now? *</label>
+                    <div class="amt-row"><span class="amt-cur" id="partCur">UGX</span><input type="text" id="partAmt" name="Planned Amount Now" inputmode="numeric" autocomplete="off" required></div>
+                    <p class="hint" id="partHint"></p>
+                  </div>
                 </div>
                 <p class="hint" id="planNearNote" hidden></p>
               </fieldset>
@@ -591,8 +598,8 @@
     </div>
   </div>
 </footer>
-<script src="main.js?v=20261212e"></script>
-<script src="apply-form.js?v=20261212e"></script>
+<script src="main.js?v=20261212f"></script>
+<script src="apply-form.js?v=20261212f"></script>
 <script src="/apply-cta.js?v=20261108a" defer></script>
 </body>
 </html>

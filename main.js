@@ -410,7 +410,7 @@ document.addEventListener('DOMContentLoaded', function () {
           function planLine() {
             if (pl.plan === 'Pay in full' && pl.now) return 'One more step. Please pay the full camp fee of ' + pl.now + ' using the details below.';
             if (pl.plan === 'Pay half now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, which is half of the camp fee, using the details below. The balance of ' + pl.balance + ' is due 7 days before the camp.';
-            if (pl.plan === 'Reserve a place' && pl.now) return 'One more step. Please pay ' + pl.now + ' to reserve ' + his + ', using the details below. The balance of ' + pl.balance + ' is due 7 days before the camp.';
+            if (pl.plan === 'Pay part now' && pl.now) return 'One more step. Please pay ' + pl.now + ' now, using the details below. The balance of ' + pl.balance + ' is due 7 days before the camp.';
             return 'One more step to secure ' + his + '. Please pay using the details below.';
           }
           if (id === 'applyForm') {
@@ -455,7 +455,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (text && pl.now && !paid) {
               text.textContent = pl.plan === 'Pay in full'
                 ? pl.now + ', the full camp fee.'
-                : pl.now + ' now. The balance of ' + pl.balance + ' is due 7 days before the camp.' + (pl.plan === 'Reserve a place' ? ' The amount paid to reserve a place is non-refundable.' : '');
+                : pl.now + ' now. The balance of ' + pl.balance + ' is due 7 days before the camp.' + (pl.plan === 'Pay part now' ? ' The first ' + (/^USD/.test(pl.now) ? 'USD 50' : 'UGX 50,000') + (boys > 1 ? ' for each boy' : '') + ' is non-refundable.' : '');
             } else if (text && pl.full && paid) {
               var bk0 = document.querySelector('.htp-booking b'); if (bk0) bk0.textContent = 'Total camp fee';
               text.textContent = pl.full + '. Please pay any balance by 7 days before the camp.';
@@ -470,7 +470,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (heading && paid) heading.textContent = 'Paying the balance';
             else if (heading && pl.plan === 'Pay in full') heading.textContent = 'Pay the camp fee';
             else if (heading && pl.plan === 'Pay half now') heading.textContent = 'Pay half of the camp fee';
-            else if (heading && pl.plan === 'Reserve a place') heading.textContent = boys > 1 ? 'Reserve their places' : 'Reserve his place';
+            else if (heading && pl.plan === 'Pay part now') heading.textContent = 'Pay part of the camp fee';
             var fullPaid = data.get('How Much Paid So Far') === 'Paid in full';
             if (fullPaid) {
               box.querySelector('p').textContent = 'We have noted your payment of the full camp fee and will confirm ' + his + ' within 24 hours. There is nothing more to pay.';

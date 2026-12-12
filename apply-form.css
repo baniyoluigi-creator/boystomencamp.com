@@ -218,3 +218,7 @@ legend.lg .opt-tag,.wiz .field > label .lbl-opt{font-size:.86rem;}
 .plan-plain .opt-fee{font-size:.95rem;color:var(--ink-soft);font-weight:600;}
 .plan-later[hidden]{display:none;}
 .fee-total span:empty{display:none;}
+
+.amt-row{display:flex;align-items:stretch;gap:0;}
+.amt-cur{display:flex;align-items:center;padding:0 12px;border:2px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:#F6F1E3;font-weight:700;color:var(--ink);}
+.amt-row input{border-radius:0 12px 12px 0 !important;flex:1;min-width:0;font-weight:600;}
