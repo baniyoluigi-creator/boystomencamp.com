@@ -128,8 +128,38 @@ document.addEventListener('DOMContentLoaded', function () {
   countWrap.appendChild(countField);
   var countHint = document.createElement('p'); countHint.className = 'hint';
   countHint.textContent = 'Include every boy you are registering now. Each boy gets his own page.';
-  countField.appendChild(countHint);
   $('#youFields').appendChild(countWrap);
+  // Tap buttons for 1 to 5, and "More" for bigger groups. The dropdown underneath
+  // still holds the answer, so saved drafts and the sheet work as before.
+  var countSel = $('#boyCount');
+  var countChips = document.createElement('fieldset');
+  countChips.className = 'fs'; countChips.setAttribute('data-required', '');
+  countChips.innerHTML = '<legend class="lg">How many boys are you registering? *</legend><div class="chips count-chips">' +
+    ['1', '2', '3', '4', '5'].map(function (x) { return '<label class="chip"><input type="radio" name="_count_pick" value="' + x + '"><span>' + x + '</span></label>'; }).join('') +
+    '<label class="chip"><input type="radio" name="_count_pick" value="more"><span>More</span></label></div>';
+  countWrap.insertBefore(countChips, countField);
+  countWrap.appendChild(countHint);
+  countField.querySelector('label').textContent = 'How many boys in total? *';
+  countField.hidden = true;
+  function chipsFromSelect() {
+    var n = parseInt(countSel.value, 10);
+    $$('input[name="_count_pick"]').forEach(function (r) { r.checked = n > 5 ? r.value === 'more' : String(n) === r.value; });
+    countField.hidden = !(n > 5) && checkedVal('_count_pick') !== 'more';
+  }
+  countChips.addEventListener('change', function (e) {
+    var v = e.target.value;
+    if (v === 'more') {
+      countField.hidden = false;
+      if (parseInt(countSel.value, 10) <= 5) countSel.value = '';
+      setTimeout(function () { try { countSel.focus(); } catch (x) {} }, 50);
+    } else {
+      countField.hidden = true;
+      countSel.value = v;
+    }
+    fromChip = true; countSel.dispatchEvent(new Event('change', { bubbles: true })); fromChip = false;
+  });
+  var fromChip = false;
+  countSel.addEventListener('change', function () { if (!fromChip) chipsFromSelect(); });
   var btnBack = $('#wizBack'), btnNext = $('#wizNext'), btnSubmit = $('#wizSubmit');
   var fill = $('#wizFill'), lblSection = $('#wizSection'), lblCount = $('#wizCount');
 
@@ -613,7 +643,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var v = {};
     $$('input,select,textarea').forEach(function (el) {
       if (inIdleMount(el)) return;
-      if (!el.name || el.type === 'hidden' || el.type === 'file' || el.type === 'submit' || el.name === '_gotcha' || el.name === '_email_ok' || el.name === 'Consent Confirmed') return;
+      if (!el.name || el.type === 'hidden' || el.type === 'file' || el.type === 'submit' || el.name === '_gotcha' || el.name === '_email_ok' || el.name === '_count_pick' || el.name === 'Consent Confirmed') return;
       if (el.type === 'radio') { if (el.checked) v[el.name] = el.value; }
       else if (el.type === 'checkbox') { v[el.name] = v[el.name] || []; if (el.checked) v[el.name].push(el.value); }
       else v[el.name] = el.value;

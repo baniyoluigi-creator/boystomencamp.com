@@ -177,3 +177,9 @@ details.other-parent .wiz-stack{padding:4px 0 18px;}
 .outcome-row .oc-t{font-weight:700;}
 .outcome-row .oc-t[hidden]{display:none;}
 .outcome-row .oc small{font-size:.86rem;line-height:1.4;opacity:.8;}
+
+/* Number of boys tap buttons */
+.count-chips{flex-wrap:nowrap;gap:6px;}
+.count-chips .chip{flex:1 1 0;min-width:0;}
+.count-chips .chip span{display:block;min-width:0;padding-left:4px;padding-right:4px;text-align:center;}
+.count-chips .chip:last-child{flex:1.6 1 0;}
