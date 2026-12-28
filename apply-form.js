@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var LISTS = window.B2M_LISTS || { districts: [], countries: [] };
 
   var CAMPS = [
-    { value: 'Kampala — 13–19 Dec 2026 — UGX 500,000 / USD 150', name: 'Kampala', dates: '13 to 19 December 2026', fee: 'UGX 500,000 or USD 150', cur: 'UGX', book: 50000, full: 500000, usd: 150, start: '2026-12-13' },
     { value: 'Arua — 10–16 Jan 2027 — UGX 400,000 / USD 120', name: 'Arua', dates: '10 to 16 January 2027', fee: 'UGX 400,000 or USD 120', cur: 'UGX', book: 50000, full: 400000, usd: 120, start: '2027-01-10' },
     { value: 'Summer Camp — Kampala — 7–16 Jul 2027 — USD 300', name: 'Summer Camp, Kampala', dates: '7 to 16 July 2027', fee: 'USD 300', cur: 'USD', book: 50, full: 300, usd: 300, start: '2027-07-07' }
   ];

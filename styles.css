@@ -966,3 +966,18 @@ nav.main-nav > a.nav-pay{font-weight:700}
 .voice-card video{display:block;width:100%;height:auto;aspect-ratio:480/852;background:#0f2a1a;}
 .voice-card figcaption{padding:12px 14px;font-family:var(--font-display);font-weight:700;font-size:.85rem;color:var(--green-800);text-align:center;}
 @media (max-width:640px){.voice-grid .voice-card{width:320px;}}
+/* ---- Home hero: main promise on the photograph, topic groups below ---- */
+.hero-promise{margin:0 auto 18px;max-width:700px;text-align:center}
+.hero-promise h1{font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.12;margin-bottom:.35em}
+.hero-promise .lede{font-size:clamp(1rem,1.7vw,1.15rem);max-width:none;margin:0 auto .5em}
+.hero-promise .hero-next{color:var(--gold-400);font-weight:700;margin:0 auto}
+.hero-promise .hero-actions{justify-content:center}
+.btn-hero-line{border:2px solid #fff;color:#fff;background:transparent}
+.btn-hero-line:hover{background:#fff;color:var(--green-900)}
+.camp-intro h2{margin-bottom:.4em}
+.ci-topics{list-style:none;padding:0;margin:22px auto;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;text-align:left}
+.ci-topics li{flex:1 1 230px;max-width:266px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold-500);border-radius:12px;padding:12px 16px}
+.ci-topics b{display:block;font-family:var(--font-display);color:var(--green-800);font-size:1.08rem}
+.ci-topics span{font-size:.95rem;color:#2d3a2d}
+@media (max-width:640px){.ci-topics li{max-width:none;flex-basis:100%}}
+.hero-promise{background:linear-gradient(135deg,rgba(15,46,29,.88) 0%,rgba(28,82,50,.78) 100%)}
